@@ -43,6 +43,18 @@
     if (m.cp === 'pedir') { var v = ler(); resp = { cp: 'chave', d: v && hex.test(v) ? v : null }; }
     else if (m.cp === 'guardar' && hex.test(String(m.d || ''))) resp = { cp: 'guardado', ok: gravar(m.d) };
     else if (m.cp === 'apagar') resp = { cp: 'apagado', ok: gravar(null) };
+    else if (m.cp === 'local') {
+      // localização só para conferir o início de expediente; a página não guarda nada
+      var src = ev.source, org = ev.origin;
+      var manda = function (r) { try { if (src) src.postMessage(r, org); } catch (e) {} };
+      if (!navigator.geolocation) { manda({ cp: 'local', erro: 'indisponivel' }); return; }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        manda({ cp: 'local', lat: p.coords.latitude, lng: p.coords.longitude, precisao: p.coords.accuracy });
+      }, function (e) {
+        manda({ cp: 'local', erro: e && e.code === 1 ? 'negado' : e && e.code === 3 ? 'tempo' : 'indisponivel' });
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+      return;
+    }
     if (resp && ev.source) ev.source.postMessage(resp, ev.origin);
   });
 
