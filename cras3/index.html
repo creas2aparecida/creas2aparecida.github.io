@@ -63,6 +63,7 @@
   f.title = 'CRAS 3';
   f.allow = 'microphone; camera; clipboard-write; geolocation';
   f.onload = function () { var c = document.getElementById('carregando'); if (c) c.remove(); };
+  f.credentialless = true; // abre o app sem a conta Google do aparelho (evita o erro 'Nao foi possivel abrir o arquivo')
   document.body.appendChild(f);
 </script>
 </body>
